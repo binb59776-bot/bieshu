@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>驻马店建别墅王哥 - 施工报价系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2d5a87;
+      --accent: #c9a962;
+      --bg: #f5f7fa;
+      --card: #fff;
+      --text: #333;
+      --text-light: #666;
+      --border: #e8ecf1;
+      --success: #4caf50;
+      --warning: #ff9800;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Header */
+    .header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 20px; text-align: center; }
+    .header h1 { font-size: 22px; margin-bottom: 4px; }
+    .header p { font-size: 13px; opacity: 0.9; }
+
+    /* Main Layout */
+    .container { max-width: 1200px; margin: 0 auto; padding: 15px; display: grid; grid-template-columns: 340px 1fr; gap: 15px; }
+
+    /* Card */
+    .card { background: var(--card); border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; }
+    .card-header { padding: 12px 15px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; font-weight: 600; font-size: 14px; }
+    .card-body { padding: 15px; }
+
+    /* Left Column */
+    .left-col { display: flex; flex-direction: column; gap: 15px; }
+
+    /* Floor Buttons */
+    .floor-btns { display: flex; gap: 8px; margin-bottom: 15px; }
+    .floor-btn { flex: 1; padding: 10px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .floor-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Form Grid */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+    .form-group input { padding: 8px 10px; border: 2px solid var(--border); border-radius: 6px; font-size: 13px; transition: border-color 0.2s; }
+    .form-group input:focus { outline: none; border-color: var(--primary); }
+
+    /* Height Inputs */
+    .height-inputs { display: flex; gap: 8px; margin-top: 10px; }
+    .height-input { flex: 1; display: flex; flex-direction: column; }
+    .height-input label { font-size: 10px; color: var(--text-light); }
+    .height-input input { padding: 6px 8px; border: 2px solid var(--border); border-radius: 6px; font-size: 12px; }
+
+    /* Toggle Switch */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px dashed var(--border); margin-top: 10px; }
+    .toggle-label { font-size: 12px; color: var(--text); }
+    .toggle { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+    .toggle.active { background: var(--success); }
+    .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .toggle.active::after { left: 22px; }
+
+    /* Area Display */
+    .area-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .area-item { background: var(--bg); border-radius: 8px; padding: 10px; text-align: center; }
+    .area-item .label { font-size: 10px; color: var(--text-light); margin-bottom: 2px; }
+    .area-item .value { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .area-item .unit { font-size: 10px; color: var(--text-light); }
+    .area-item.highlight { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; }
+    .area-item.highlight .label, .area-item.highlight .unit { color: rgba(255,255,255,0.8); }
+    .area-item.highlight .value { color: white; }
+
+    /* Formula */
+    .formula-text { font-size: 10px; color: var(--text-light); margin-top: 8px; font-family: monospace; }
+
+    /* Addon Section */
+    .addon-section { margin-top: 15px; }
+    .addon-title { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+    .addon-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .addon-item { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 20px; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+    .addon-item.active { background: #e8f5e9; border-color: var(--success); color: #2e7d32; }
+    .addon-item .price { font-weight: 600; }
+
+    /* Right Column */
+    .right-col { display: flex; flex-direction: column; gap: 15px; }
+
+    /* Plan Cards */
+    .plan-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+    .plan-card { flex: 1; min-width: 200px; background: var(--card); border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+    .plan-card:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .plan-card.active { border-color: var(--accent); }
+    .plan-card.active .plan-tag { background: var(--accent); color: white; }
+    .plan-tag { display: inline-block; padding: 3px 10px; background: var(--bg); border-radius: 12px; font-size: 10px; color: var(--text-light); margin-bottom: 8px; }
+    .plan-card h3 { font-size: 15px; color: var(--primary); margin-bottom: 4px; }
+    .plan-card .subtitle { font-size: 11px; color: var(--text-light); margin-bottom: 10px; }
+    .plan-card .price { font-size: 24px; font-weight: 700; color: var(--primary); }
+    .plan-card .price-label { font-size: 11px; color: var(--text-light); }
+    .plan-card .avg { font-size: 13px; color: var(--success); font-weight: 600; margin-top: 5px; }
+    .plan-card .details { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11px; }
+    .plan-card .details span { color: var(--text-light); }
+    .plan-card .details strong { color: var(--text); }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 2px solid var(--border); }
+    .tab { padding: 12px 20px; font-size: 13px; color: var(--text-light); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+    .tab:hover { color: var(--primary); }
+    .tab.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+    /* Tab Content */
+    .tab-content { padding: 15px; display: none; }
+    .tab-content.active { display: block; }
+
+    /* Config Buttons */
+    .config-section { margin-bottom: 15px; }
+    .config-title { font-size: 12px; color: var(--text-light); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .config-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .config-btn { padding: 8px 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 6px; font-size: 11px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; min-width: 80px; }
+    .config-btn:hover { border-color: var(--primary); }
+    .config-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .config-btn .name { font-weight: 600; margin-bottom: 2px; }
+    .config-btn .price { font-size: 10px; opacity: 0.8; }
+
+    /* Config Detail */
+    .config-detail { background: #f0f7ff; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 11px; color: var(--text); display: none; border-left: 3px solid var(--primary); }
+    .config-detail.show { display: block; }
+    .config-detail-title { font-weight: 600; color: var(--primary); margin-bottom: 8px; font-size: 11px; }
+    .config-detail ul { margin: 0; padding-left: 16px; }
+    .config-detail li { margin-bottom: 4px; line-height: 1.4; color: #555; }
+
+    /* Detail Table */
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 15px; }
+    .detail-table th { background: var(--primary); color: white; padding: 8px 10px; text-align: left; font-weight: 600; }
+    .detail-table th:not(:first-child) { text-align: right; }
+    .detail-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .detail-table td:not(:first-child) { text-align: right; font-weight: 500; }
+    .detail-table tr:nth-child(even) { background: #f8fafc; }
+    .detail-table .subtotal { background: #e8f5e9; font-weight: 600; }
+    .detail-table .total-row { background: var(--primary); color: white; font-weight: 600; }
+    .detail-table .total-row td { border: none; }
+
+    /* Compare Table */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .compare-table th { background: var(--primary); color: white; padding: 10px; text-align: center; font-weight: 600; }
+    .compare-table th:first-child { text-align: left; background: var(--primary-light); }
+    .compare-table td { padding: 10px; border-bottom: 1px solid var(--border); text-align: center; }
+    .compare-table td:first-child { text-align: left; font-weight: 500; }
+    .compare-table tr:nth-child(even) { background: #f8fafc; }
+    .compare-table .highlight { background: #fff3e0; }
+
+    /* Summary Cards */
+    .summary-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
+    .summary-card { flex: 1; min-width: 150px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-radius: 10px; padding: 15px; text-align: center; }
+    .summary-card h4 { font-size: 12px; opacity: 0.9; margin-bottom: 5px; }
+    .summary-card .value { font-size: 22px; font-weight: 700; }
+    .summary-card .unit { font-size: 11px; opacity: 0.8; }
+    .summary-card .avg { font-size: 12px; margin-top: 5px; opacity: 0.9; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .plan-cards { flex-direction: column; }
+      .plan-card { min-width: 100%; }
+      .summary-cards { grid-template-columns: 1fr; }
+      .tabs { flex-wrap: wrap; }
+      .tab { padding: 8px 12px; font-size: 12px; }
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-group.full { grid-column: span 2; }
+      .height-inputs { flex-direction: column; }
+      .floor-btns { flex-wrap: wrap; }
+      .floor-btn { min-width: calc(50% - 4px); }
+      .area-grid { grid-template-columns: 1fr 1fr; }
+      .config-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .config-btn { min-width: auto; }
+    }
+    @media print { .header, .left-col, .tabs, .config-detail, .plan-cards { display: none; } .container { display: block; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>驻马店建别墅王哥</h1>
+    <p>专业别墅施工报价系统</p>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Parameters -->
+    <div class="left-col">
+      <!-- 基本参数 -->
+      <div class="card">
+        <div class="card-header">建房参数</div>
+        <div class="card-body">
+          <div class="floor-btns">
+            <button class="floor-btn" data-floor="1">1层</button>
+            <button class="floor-btn active" data-floor="2">2层</button>
+            <button class="floor-btn" data-floor="3">3层</button>
+            <button class="floor-btn" data-floor="4">4层</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group"><label>面宽 (m)</label><input type="number" id="width" value="12" step="0.1"></div>
+            <div class="form-group"><label>进深 (m)</label><input type="number" id="depth" value="10" step="0.1"></div>
+            <div class="form-group"><label>门厅宽 (m)</label><input type="number" id="hallWidth" value="4.8" step="0.1"></div>
+            <div class="form-group"><label>门厅深 (m)</label><input type="number" id="hallDepth" value="2" step="0.1"></div>
+            <div class="form-group"><label>檐口宽 (m)</label><input type="number" id="cornice" value="0.5" step="0.1"></div>
+            <div class="form-group"><label>文化石高 (m)</label><input type="number" id="cultureStoneHeight" value="0.6" step="0.1"></div>
+          </div>
+
+          <div class="height-inputs">
+            <div class="height-input"><label>1层层高</label><input type="number" id="floor1Height" value="3.6" step="0.1"></div>
+            <div class="height-input"><label>2层层高</label><input type="number" id="floor2Height" value="3.3" step="0.1"></div>
+            <div class="height-input"><label>3层层高</label><input type="number" id="floor3Height" value="0" step="0.1"></div>
+          </div>
+
+          <div class="toggle-row">
+            <span class="toggle-label">全现浇斜顶</span>
+            <div class="toggle" id="toggleSlopeRoof"></div>
+          </div>
+
+          <div style="margin-top:10px; display:flex; gap:10px;">
+            <div class="form-group" style="flex:1;"><label>露台面积 (㎡)</label><input type="number" id="terraceArea" value="0" step="1"></div>
+            <div class="form-group" style="flex:1;"><label>阳台面积 (㎡)</label><input type="number" id="balconyArea" value="0" step="1"></div>
+          </div>
+        </div>
+      </div>
+
+      ml lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>驻马店建别墅王哥 - 施工报价系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2d5a87;
+      --accent: #c9a962;
+      --bg: #f5f7fa;
+      --card: #fff;
+      --text: #333;
+      --text-light: #666;
+      --border: #e8ecf1;
+      --success: #4caf50;
+      --warning: #ff9800;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Header */
+    .header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 20px; text-align: center; }
+    .header h1 { font-size: 22px; margin-bottom: 4px; }
+    .header p { font-size: 13px; opacity: 0.9; }
+
+    /* Main Layout */
+    .container { max-width: 1200px; margin: 0 auto; padding: 15px; display: grid; grid-template-columns: 340px 1fr; gap: 15px; }
+
+    /* Card */
+    .card { background: var(--card); border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; }
+    .card-header { padding: 12px 15px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; font-weight: 600; font-size: 14px; }
+    .card-body { padding: 15px; }
+
+    /* Left Column */
+    .left-col { display: flex; flex-direction: column; gap: 15px; }
+
+    /* Floor Buttons */
+    .floor-btns { display: flex; gap: 8px; margin-bottom: 15px; }
+    .floor-btn { flex: 1; padding: 10px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .floor-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Form Grid */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+    .form-group input { padding: 8px 10px; border: 2px solid var(--border); border-radius: 6px; font-size: 13px; transition: border-color 0.2s; }
+    .form-group input:focus { outline: none; border-color: var(--primary); }
+
+    /* Height Inputs */
+    .height-inputs { display: flex; gap: 8px; margin-top: 10px; }
+    .height-input { flex: 1; display: flex; flex-direction: column; }
+    .height-input label { font-size: 10px; color: var(--text-light); }
+    .height-input input { padding: 6px 8px; border: 2px solid var(--border); border-radius: 6px; font-size: 12px; }
+
+    /* Toggle Switch */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px dashed var(--border); margin-top: 10px; }
+    .toggle-label { font-size: 12px; color: var(--text); }
+    .toggle { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+    .toggle.active { background: var(--success); }
+    .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .toggle.active::after { left: 22px; }
+
+    /* Area Display */
+    .area-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .area-item { background: var(--bg); border-radius: 8px; padding: 10px; text-align: center; }
+    .area-item .label { font-size: 10px; color: var(--text-light); margin-bottom: 2px; }
+    .area-item .value { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .area-item .unit { font-size: 10px; color: var(--text-light); }
+    .area-item.highlight { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; }
+    .area-item.highlight .label, .area-item.highlight .unit { color: rgba(255,255,255,0.8); }
+    .area-item.highlight .value { color: white; }
+
+    /* Formula */
+    .formula-text { font-size: 10px; color: var(--text-light); margin-top: 8px; font-family: monospace; }
+
+    /* Addon Section */
+    .addon-section { margin-top: 15px; }
+    .addon-title { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+    .addon-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .addon-item { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 20px; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+    .addon-item.active { background: #e8f5e9; border-color: var(--success); color: #2e7d32; }
+    .addon-item .price { font-weight: 600; }
+
+    /* Right Column */
+    .right-col { display: flex; flex-direction: column; gap: 15px; }
+
+    /* Plan Cards */
+    .plan-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+    .plan-card { flex: 1; min-width: 200px; background: var(--card); border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+    .plan-card:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .plan-card.active { border-color: var(--accent); }
+    .plan-card.active .plan-tag { background: var(--accent); color: white; }
+    .plan-tag { display: inline-block; padding: 3px 10px; background: var(--bg); border-radius: 12px; font-size: 10px; color: var(--text-light); margin-bottom: 8px; }
+    .plan-card h3 { font-size: 15px; color: var(--primary); margin-bottom: 4px; }
+    .plan-card .subtitle { font-size: 11px; color: var(--text-light); margin-bottom: 10px; }
+    .plan-card .price { font-size: 24px; font-weight: 700; color: var(--primary); }
+    .plan-card .price-label { font-size: 11px; color: var(--text-light); }
+    .plan-card .avg { font-size: 13px; color: var(--success); font-weight: 600; margin-top: 5px; }
+    .plan-card .details { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11px; }
+    .plan-card .details span { color: var(--text-light); }
+    .plan-card .details strong { color: var(--text); }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 2px solid var(--border); }
+    .tab { padding: 12px 20px; font-size: 13px; color: var(--text-light); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+    .tab:hover { color: var(--primary); }
+    .tab.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+    /* Tab Content */
+    .tab-content { padding: 15px; display: none; }
+    .tab-content.active { display: block; }
+
+    /* Config Buttons */
+    .config-section { margin-bottom: 15px; }
+    .config-title { font-size: 12px; color: var(--text-light); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .config-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .config-btn { padding: 8px 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 6px; font-size: 11px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; min-width: 80px; }
+    .config-btn:hover { border-color: var(--primary); }
+    .config-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .config-btn .name { font-weight: 600; margin-bottom: 2px; }
+    .config-btn .price { font-size: 10px; opacity: 0.8; }
+
+    /* Config Detail */
+    .config-detail { background: #f0f7ff; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 11px; color: var(--text); display: none; border-left: 3px solid var(--primary); }
+    .config-detail.show { display: block; }
+    .config-detail-title { font-weight: 600; color: var(--primary); margin-bottom: 8px; font-size: 11px; }
+    .config-detail ul { margin: 0; padding-left: 16px; }
+    .config-detail li { margin-bottom: 4px; line-height: 1.4; color: #555; }
+
+    /* Detail Table */
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 15px; }
+    .detail-table th { background: var(--primary); color: white; padding: 8px 10px; text-align: left; font-weight: 600; }
+    .detail-table th:not(:first-child) { text-align: right; }
+    .detail-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .detail-table td:not(:first-child) { text-align: right; font-weight: 500; }
+    .detail-table tr:nth-child(even) { background: #f8fafc; }
+    .detail-table .subtotal { background: #e8f5e9; font-weight: 600; }
+    .detail-table .total-row { background: var(--primary); color: white; font-weight: 600; }
+    .detail-table .total-row td { border: none; }
+
+    /* Compare Table */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .compare-table th { background: var(--primary); color: white; padding: 10px; text-align: center; font-weight: 600; }
+    .compare-table th:first-child { text-align: left; background: var(--primary-light); }
+    .compare-table td { padding: 10px; border-bottom: 1px solid var(--border); text-align: center; }
+    .compare-table td:first-child { text-align: left; font-weight: 500; }
+    .compare-table tr:nth-child(even) { background: #f8fafc; }
+    .compare-table .highlight { background: #fff3e0; }
+
+    /* Summary Cards */
+    .summary-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
+    .summary-card { flex: 1; min-width: 150px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-radius: 10px; padding: 15px; text-align: center; }
+    .summary-card h4 { font-size: 12px; opacity: 0.9; margin-bottom: 5px; }
+    .summary-card .value { font-size: 22px; font-weight: 700; }
+    .summary-card .unit { font-size: 11px; opacity: 0.8; }
+    .summary-card .avg { font-size: 12px; margin-top: 5px; opacity: 0.9; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .plan-cards { flex-direction: column; }
+      .plan-card { min-width: 100%; }
+      .summary-cards { grid-template-columns: 1fr; }
+      .tabs { flex-wrap: wrap; }
+      .tab { padding: 8px 12px; font-size: 12px; }
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-group.full { grid-column: span 2; }
+      .height-inputs { flex-direction: column; }
+      .floor-btns { flex-wrap: wrap; }
+      .floor-btn { min-width: calc(50% - 4px); }
+      .area-grid { grid-template-columns: 1fr 1fr; }
+      .config-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .config-btn { min-width: auto; }
+    }
+    @media print { .header, .left-col, .tabs, .config-detail, .plan-cards { display: none; } .container { display: block; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>驻马店建别墅王哥</h1>
+    <p>专业别墅施工报价系统</p>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Parameters -->
+    <div class="left-col">
+      <!-- 基本参数 -->
+      <div class="card">
+        <div class="card-header">建房参数</div>
+        <div class="card-body">
+          <div class="floor-btns">
+            <button class="floor-btn" data-floor="1">1层</button>
+            <button class="floor-btn active" data-floor="2">2层</button>
+            <button class="floor-btn" data-floor="3">3层</button>
+            <button class="floor-btn" data-floor="4">4层</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group"><label>面宽 (m)</label><input type="number" id="width" value="12" step="0.1"></div>
+            <div class="form-group"><label>进深 (m)</label><input type="number" id="depth" value="10" step="0.1"></div>
+            <div class="form-group"><label>门厅宽 (m)</label><input type="number" id="hallWidth" value="4.8" step="0.1"></div>
+            <div class="form-group"><label>门厅深 (m)</label><input type="number" id="hallDepth" value="2" step="0.1"></div>
+            <div class="form-group"><label>檐口宽 (m)</label><input type="number" id="cornice" value="0.5" step="0.1"></div>
+            <div class="form-group"><label>文化石高 (m)</label><input type="number" id="cultureStoneHeight" value="0.6" step="0.1"></div>
+          </div>
+
+          <div class="height-inputs">
+            <div class="height-input"><label>1层层高</label><input type="number" id="floor1Height" value="3.6" step="0.1"></div>
+            <div class="height-input"><label>2层层高</label><input type="number" id="floor2Height" value="3.3" step="0.1"></div>
+            <div class="height-input"><label>3层层高</label><input type="number" id="floor3Height" value="0" step="0.1"></div>
+          </div>
+
+          <div class="toggle-row">
+            <span class="toggle-label">全现浇斜顶</span>
+            <div class="toggle" id="toggleSlopeRoof"></div>
+          </div>
+
+          <div style="margin-top:10px; display:flex; gap:10px;">
+            <div class="form-group" style="flex:1;"><label>露台面积 (㎡)</label><input type="number" id="terraceArea" value="0" step="1"></div>
+            <div class="form-group" style="flex:1;"><label>阳台面积 (㎡)</label><input type="number" id="balconyArea" value="0" step="1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 面积推导 -->
+      <div class="card">
+        <div class="card-header">面积推导</div>
+        <div class="card-body">
+          <div class="area-grid">
+            <div class="area-item"><div class="label">基础面积</div><div class="value" id="baseArea">129.6</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">檐口面积</div><div class="value" id="corniceArea">24.0</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">建筑面积</div><div class="value" id="totalArea">259.2</div><div class="unit">㎡</div></div>
+            <div class="area-item highlight"><div class="label">总面积</div><div class="value" id="grandTotal">283.2</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">总高度</div><div class="value" id="totalHeight">12.9</div><div class="unit">m</div></div>
+            <div class="area-item"><div class="label">门厅面积</div><div class="value" id="hallArea">9.6</div><div class="unit">㎡</div></div>
+          </div>
+          <div class="formula-text" id="formulaText">(12+10)×2×0.5 = 22×2×0.5 = 44×0.5 = 22㎡</div>
+        </div>
+      </div>
+
+      <!-- 附加工程 -->
+      <div class="card">
+        <div class="card-header">附加工程</div>
+        <div class="card-body">
+          <div class="addon-grid">
+            <div class="addon-item" data-addon="散水台阶" data-price="4000">
+              <span>散水台阶</span>
+              <span class="price">4000元</span>
+            </div>
+            <div class="addon-item" data-addon="化粪池" data-price="5000">
+              <span>化粪池</span>
+              <span class="price">5000元</span>
+            </div>
+            <div class="addon-item" data-addon="露台防水" data-price="70">
+              <span id="waterproofLabel">防水</span>
+              <span class="price">70元/㎡</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Plans & Details -->
+    ml lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>驻马店建别墅王哥 - 施工报价系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2d5a87;
+      --accent: #c9a962;
+      --bg: #f5f7fa;
+      --card: #fff;
+      --text: #333;
+      --text-light: #666;
+      --border: #e8ecf1;
+      --success: #4caf50;
+      --warning: #ff9800;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Header */
+    .header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 20px; text-align: center; }
+    .header h1 { font-size: 22px; margin-bottom: 4px; }
+    .header p { font-size: 13px; opacity: 0.9; }
+
+    /* Main Layout */
+    .container { max-width: 1200px; margin: 0 auto; padding: 15px; display: grid; grid-template-columns: 340px 1fr; gap: 15px; }
+
+    /* Card */
+    .card { background: var(--card); border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; }
+    .card-header { padding: 12px 15px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; font-weight: 600; font-size: 14px; }
+    .card-body { padding: 15px; }
+
+    /* Left Column */
+    .left-col { display: flex; flex-direction: column; gap: 15px; }
+
+    /* Floor Buttons */
+    .floor-btns { display: flex; gap: 8px; margin-bottom: 15px; }
+    .floor-btn { flex: 1; padding: 10px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .floor-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Form Grid */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+    .form-group input { padding: 8px 10px; border: 2px solid var(--border); border-radius: 6px; font-size: 13px; transition: border-color 0.2s; }
+    .form-group input:focus { outline: none; border-color: var(--primary); }
+
+    /* Height Inputs */
+    .height-inputs { display: flex; gap: 8px; margin-top: 10px; }
+    .height-input { flex: 1; display: flex; flex-direction: column; }
+    .height-input label { font-size: 10px; color: var(--text-light); }
+    .height-input input { padding: 6px 8px; border: 2px solid var(--border); border-radius: 6px; font-size: 12px; }
+
+    /* Toggle Switch */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px dashed var(--border); margin-top: 10px; }
+    .toggle-label { font-size: 12px; color: var(--text); }
+    .toggle { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+    .toggle.active { background: var(--success); }
+    .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .toggle.active::after { left: 22px; }
+
+    /* Area Display */
+    .area-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .area-item { background: var(--bg); border-radius: 8px; padding: 10px; text-align: center; }
+    .area-item .label { font-size: 10px; color: var(--text-light); margin-bottom: 2px; }
+    .area-item .value { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .area-item .unit { font-size: 10px; color: var(--text-light); }
+    .area-item.highlight { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; }
+    .area-item.highlight .label, .area-item.highlight .unit { color: rgba(255,255,255,0.8); }
+    .area-item.highlight .value { color: white; }
+
+    /* Formula */
+    .formula-text { font-size: 10px; color: var(--text-light); margin-top: 8px; font-family: monospace; }
+
+    /* Addon Section */
+    .addon-section { margin-top: 15px; }
+    .addon-title { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+    .addon-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .addon-item { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 20px; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+    .addon-item.active { background: #e8f5e9; border-color: var(--success); color: #2e7d32; }
+    .addon-item .price { font-weight: 600; }
+
+    /* Right Column */
+    .right-col { display: flex; flex-direction: column; gap: 15px; }
+
+    /* Plan Cards */
+    .plan-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+    .plan-card { flex: 1; min-width: 200px; background: var(--card); border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+    .plan-card:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .plan-card.active { border-color: var(--accent); }
+    .plan-card.active .plan-tag { background: var(--accent); color: white; }
+    .plan-tag { display: inline-block; padding: 3px 10px; background: var(--bg); border-radius: 12px; font-size: 10px; color: var(--text-light); margin-bottom: 8px; }
+    .plan-card h3 { font-size: 15px; color: var(--primary); margin-bottom: 4px; }
+    .plan-card .subtitle { font-size: 11px; color: var(--text-light); margin-bottom: 10px; }
+    .plan-card .price { font-size: 24px; font-weight: 700; color: var(--primary); }
+    .plan-card .price-label { font-size: 11px; color: var(--text-light); }
+    .plan-card .avg { font-size: 13px; color: var(--success); font-weight: 600; margin-top: 5px; }
+    .plan-card .details { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11px; }
+    .plan-card .details span { color: var(--text-light); }
+    .plan-card .details strong { color: var(--text); }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 2px solid var(--border); }
+    .tab { padding: 12px 20px; font-size: 13px; color: var(--text-light); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+    .tab:hover { color: var(--primary); }
+    .tab.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+    /* Tab Content */
+    .tab-content { padding: 15px; display: none; }
+    .tab-content.active { display: block; }
+
+    /* Config Buttons */
+    .config-section { margin-bottom: 15px; }
+    .config-title { font-size: 12px; color: var(--text-light); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .config-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .config-btn { padding: 8px 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 6px; font-size: 11px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; min-width: 80px; }
+    .config-btn:hover { border-color: var(--primary); }
+    .config-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .config-btn .name { font-weight: 600; margin-bottom: 2px; }
+    .config-btn .price { font-size: 10px; opacity: 0.8; }
+
+    /* Config Detail */
+    .config-detail { background: #f0f7ff; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 11px; color: var(--text); display: none; border-left: 3px solid var(--primary); }
+    .config-detail.show { display: block; }
+    .config-detail-title { font-weight: 600; color: var(--primary); margin-bottom: 8px; font-size: 11px; }
+    .config-detail ul { margin: 0; padding-left: 16px; }
+    .config-detail li { margin-bottom: 4px; line-height: 1.4; color: #555; }
+
+    /* Detail Table */
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 15px; }
+    .detail-table th { background: var(--primary); color: white; padding: 8px 10px; text-align: left; font-weight: 600; }
+    .detail-table th:not(:first-child) { text-align: right; }
+    .detail-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .detail-table td:not(:first-child) { text-align: right; font-weight: 500; }
+    .detail-table tr:nth-child(even) { background: #f8fafc; }
+    .detail-table .subtotal { background: #e8f5e9; font-weight: 600; }
+    .detail-table .total-row { background: var(--primary); color: white; font-weight: 600; }
+    .detail-table .total-row td { border: none; }
+
+    /* Compare Table */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .compare-table th { background: var(--primary); color: white; padding: 10px; text-align: center; font-weight: 600; }
+    .compare-table th:first-child { text-align: left; background: var(--primary-light); }
+    .compare-table td { padding: 10px; border-bottom: 1px solid var(--border); text-align: center; }
+    .compare-table td:first-child { text-align: left; font-weight: 500; }
+    .compare-table tr:nth-child(even) { background: #f8fafc; }
+    .compare-table .highlight { background: #fff3e0; }
+
+    /* Summary Cards */
+    .summary-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
+    .summary-card { flex: 1; min-width: 150px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-radius: 10px; padding: 15px; text-align: center; }
+    .summary-card h4 { font-size: 12px; opacity: 0.9; margin-bottom: 5px; }
+    .summary-card .value { font-size: 22px; font-weight: 700; }
+    .summary-card .unit { font-size: 11px; opacity: 0.8; }
+    .summary-card .avg { font-size: 12px; margin-top: 5px; opacity: 0.9; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .plan-cards { flex-direction: column; }
+      .plan-card { min-width: 100%; }
+      .summary-cards { grid-template-columns: 1fr; }
+      .tabs { flex-wrap: wrap; }
+      .tab { padding: 8px 12px; font-size: 12px; }
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-group.full { grid-column: span 2; }
+      .height-inputs { flex-direction: column; }
+      .floor-btns { flex-wrap: wrap; }
+      .floor-btn { min-width: calc(50% - 4px); }
+      .area-grid { grid-template-columns: 1fr 1fr; }
+      .config-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .config-btn { min-width: auto; }
+    }
+    @media print { .header, .left-col, .tabs, .config-detail, .plan-cards { display: none; } .container { display: block; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>驻马店建别墅王哥</h1>
+    <p>专业别墅施工报价系统</p>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Parameters -->
+    <div class="left-col">
+      <!-- 基本参数 -->
+      <div class="card">
+        <div class="card-header">建房参数</div>
+        <div class="card-body">
+          <div class="floor-btns">
+            <button class="floor-btn" data-floor="1">1层</button>
+            <button class="floor-btn active" data-floor="2">2层</button>
+            <button class="floor-btn" data-floor="3">3层</button>
+            <button class="floor-btn" data-floor="4">4层</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group"><label>面宽 (m)</label><input type="number" id="width" value="12" step="0.1"></div>
+            <div class="form-group"><label>进深 (m)</label><input type="number" id="depth" value="10" step="0.1"></div>
+            <div class="form-group"><label>门厅宽 (m)</label><input type="number" id="hallWidth" value="4.8" step="0.1"></div>
+            <div class="form-group"><label>门厅深 (m)</label><input type="number" id="hallDepth" value="2" step="0.1"></div>
+            <div class="form-group"><label>檐口宽 (m)</label><input type="number" id="cornice" value="0.5" step="0.1"></div>
+            <div class="form-group"><label>文化石高 (m)</label><input type="number" id="cultureStoneHeight" value="0.6" step="0.1"></div>
+          </div>
+
+          <div class="height-inputs">
+            <div class="height-input"><label>1层层高</label><input type="number" id="floor1Height" value="3.6" step="0.1"></div>
+            <div class="height-input"><label>2层层高</label><input type="number" id="floor2Height" value="3.3" step="0.1"></div>
+            <div class="height-input"><label>3层层高</label><input type="number" id="floor3Height" value="0" step="0.1"></div>
+          </div>
+
+          <div class="toggle-row">
+            <span class="toggle-label">全现浇斜顶</span>
+            <div class="toggle" id="toggleSlopeRoof"></div>
+          </div>
+
+          <div style="margin-top:10px; display:flex; gap:10px;">
+            <div class="form-group" style="flex:1;"><label>露台面积 (㎡)</label><input type="number" id="terraceArea" value="0" step="1"></div>
+            <div class="form-group" style="flex:1;"><label>阳台面积 (㎡)</label><input type="number" id="balconyArea" value="0" step="1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 面积推导 -->
+      <div class="card">
+        <div class="card-header">面积推导</div>
+        <div class="card-body">
+          <div class="area-grid">
+            <div class="area-item"><div class="label">基础面积</div><div class="value" id="baseArea">129.6</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">檐口面积</div><div class="value" id="corniceArea">24.0</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">建筑面积</div><div class="value" id="totalArea">259.2</div><div class="unit">㎡</div></div>
+            <div class="area-item highlight"><div class="label">总面积</div><div class="value" id="grandTotal">283.2</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">总高度</div><div class="value" id="totalHeight">12.9</div><div class="unit">m</div></div>
+            <div class="area-item"><div class="label">门厅面积</div><div class="value" id="hallArea">9.6</div><div class="unit">㎡</div></div>
+          </div>
+          <div class="formula-text" id="formulaText">(12+10)×2×0.5 = 22×2×0.5 = 44×0.5 = 22㎡</div>
+        </div>
+      </div>
+
+      <!-- 面积推导 -->
+      <div class="card">
+        <div class="card-header">面积推导</div>
+        <div class="card-body">
+          <div class="area-grid">
+            <div class="area-item"><div class="label">基础面积</div><div class="value" id="baseArea">129.6</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">檐口面积</div><div class="value" id="corniceArea">24.0</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">建筑面积</div><div class="value" id="totalArea">259.2</div><div class="unit">㎡</div></div>
+            <div class="area-item highlight"><div class="label">总面积</div><div class="value" id="grandTotal">283.2</div><div class="unit">㎡</div></div>
+            <div class="area-item"><div class="label">总高度</div><div class="value" id="totalHeight">12.9</div><div class="unit">m</div></div>
+            <div class="area-item"><div class="label">门厅面积</div><div class="value" id="hallArea">9.6</div><div class="unit">㎡</div></div>
+          </div>
+          <div class="formula-text" id="formulaText">(12+10)×2×0.5 = 22×2×0.5 = 44×0.5 = 22㎡</div>
+        </div>
+      </div>
+
+      <div class="right-col">
+      <!-- 三档方案卡片 -->
+      <div class="card">
+        <div class="card-header">三档方案</div>
+        <div class="card-body">
+          <div class="plan-cards">
+            <div class="plan-card active" data-plan="0">
+              <span class="plan-tag">经济实惠</span>
+              <h3>砖混低配</h3>
+              <div class="subtitle">基础型配置</div>
+              <div class="price" id="plan0Price">290,573</div>
+              <div class="price-label">元</div>
+              <div class="avg">均价<span id="plan0Avg">1,026</span> 元/㎡</div>
+              <div class="details">
+                <span>毛坯 <strong id="plan0Rough">214,368</strong></span>
+                <span>外装 <strong id="plan0Exterior">76,205</strong></span>
+              </div>
+            </div>
+            <div class="plan-card" data-plan="1">
+              <span class="plan-tag">品质优选</span>
+              <h3>全现浇中档</h3>
+              <div class="subtitle">升级型配置</div>
+              <div class="price" id="plan1Price">347,597</div>
+              <div class="price-label">元</div>
+              <div class="avg">均价 <span id="plan1Avg">1,227</span> 元/㎡</div>
+              <div class="details">
+                <span>毛坯 <strong id="plan1Rough">266,208</strong></span>
+                <span>外装 <strong id="plan1Exterior">81,389</strong></span>
+              </div>
+            </div>
+            <div class="plan-card" data-plan="2">
+              <span class="plan-tag">尊贵之选</span>
+              <h3>全现浇高档</h3>
+              <div class="subtitle">高端型配置</div>
+              <div class="price" id="plan2Price">373,517</div>
+              <div class="price-label">元</div>
+              <div class="avg">均价 <span id="plan2Avg">1,319</span> 元/㎡</div>
+              <div class="details">
+                <span>毛坯 <strong id="plan2Rough">292,128</strong></span>
+                <span>外装 <strong id="plan2Exterior">81,389</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 造价明细 -->
+      <div class="card">
+        <div class="card-header">造价明细</div>
+        <div class="tabs">
+          <div class="tab active" data-tab="rough">毛坯造价</div>
+          <div class="tab" data-tab="exterior">外装+屋面</div>
+          <div class="tab" data-tab="addon">附加工程</div>
+          <div class="tab" data-tab="summary">汇总</div>
+        </div>
+
+        <div class="tab-content active" id="tab-rough">
+          <div class="config-section">
+            <div class="config-title">🏗️ 地基配置</div>
+            <div class="config-btns">
+              <div class="config-btn active" data-type="foundation" data-price="300" data-name="砖砌条基">
+                <span class="name">砖砌条基</span>
+                <span class="price">300元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="foundation" data-price="400" data-name="地下剪力墙条基">
+                <span class="name">地下剪力墙</span>
+                <span class="price">400元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="foundation" data-price="400" data-name="混凝土条基">
+                <span class="name">混凝土条基</span>
+                <span class="price">400元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="foundation" data-price="450" data-name="钢筋砼条基">
+                <span class="name">钢筋砼条基</span>
+                <span class="price">450元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="foundation" data-price="500" data-name="小筏板">
+                <span class="name">小筏板</span>
+                <span class="price">500元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="foundation" data-price="550" data-name="纯钢砼独立基础">
+                <span class="name">纯钢砼独立</span>
+                <span class="price">550元/㎡</span>
+              </div>
+                         <div class="config-btn" data-type="foundation" data-price="550" data-name="筏板地基">
+                <span class="name">筏板地基</span>
+                <span class="price">550元/㎡</span>
+              </div>
+            </div>
+            <div class="config-detail" id="foundation-detail"></div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-title">🏠主体配置</div>
+            <div class="config-btns">
+              <div class="config-btn active" data-type="main" data-price="600" data-name="砖混">
+                <span class="name">砖混</span>
+                <span class="price">600元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="main" data-price="650" data-name="砖混高配">
+                <span class="name">砖混高配</span>
+                <span class="price">650元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="main" data-price="700" data-name="全现浇单排">
+                <span class="name">全现浇(单排)</span>
+                <span class="price">700元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="main" data-price="800" data-name="全现浇双层">
+                <span class="name">全现浇(双层)</span>
+                <span class="price">800元/㎡</span>
+              </div>
+            </div>
+            <div class="config-detail" id="main-detail"></div>
+          </div>
+
+          <table class="detail-table" id="rough-table">
+            <thead><tr><th>项目</th><th>面积</th><th>单价</th><th>金额</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="tab-content" id="tab-exterior">
+          <div class="config-section">
+            <div class="config-title">🏠 屋面配置</div>
+            <div class="config-btns">
+              <div class="config-btn active" data-type="roof" data-price="130" data-name="钢屋架琉璃瓦(冷镀)">
+                <span class="name">钢架+琉璃瓦</span>
+                <span class="price">130元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="roof" data-price="160" data-name="钢屋架琉璃瓦(热镀)">
+                <span class="name">钢架+琉璃瓦(热)</span>
+                <span class="price">160元/㎡</span>
+              </div>
+              <div class="config-btn" data-type="roof" data-price="255" data-name="斜屋面防水+琉璃瓦">
+                <span class="name">斜屋面防水</span>
+                <span class="price">255元/㎡</span>
+              </div>
+            </div>
+          </div>
+
+          <table class="detail-table" id="exterior-table">
+            <thead><tr><th>项目</th><th>面积</th><th>单价</th><th>金额</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="tab-content" id="tab-addon">
+          <table class="detail-table" id="addon-table">
+            <thead><tr><th>项目</th><th>数量</th><th>单价</th><th>金额</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="tab-content" id="tab-summary">
+          <div class="summary-cards">
+            <div class="summary-card">
+              <h4>砖混低配</h4>
+              <div class="value" id="sum0Price">290,573</div>
+              <div class="unit">元</div>
+              <div class="avg">均价 <span id="sum0Avg">1,026</span> 元/㎡</div>
+            </div>
+            <div class="summary-card">
+              <h4>全现浇中档</h4>
+              <div class="value" id="sum1Price">347,597</div>
+              <div class="unit">元</div>
+              <div class="avg">均价 <span id="sum1Avg">1,227</span> 元/㎡</div>
+            </div>
+            <div class="summary-card">
+              <h4>全现浇高档</h4>
+              <div class="value" id="sum2Price">373,517</div>
+              <div class="unit">元</div>
+              <div class="avg">均价 <span id="sum2Avg">1,319</span> 元/㎡</div>
+            </div>
+          </div>
+
+          <table class="compare-table" id="compare-table">
+            <thead><tr><th>项目</th><th>砖混低配</th><th>全现浇中档</th><th>全现浇高档</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 配置数据
+    const configData = {
+      foundation: {
+        300: ['基础深度1.2m', '垫层：740*100，C15', '62（两层）-50（一层）-37（两层）-24，砌筑放大脚', '24x24圈梁，4根12', '柱子从圈梁生根', '包括开挖和回填，不包含土方外运和存放'],
+        400: ['基础深度1.2m', '10公分垫层', '800*300钢混条基，直径12@200，钢筋笼', '200x600高剪力墙，8@300双层双向', '柱从剪力墙生根', '包括开挖和回填'],
+        450: ['基础深度1.2m', '10公分垫层', '800*300钢混条基，直径12@200，分布筋8@200', '24x24圈梁，4根12', '柱从垫层生根', '包括开挖和回填'],
+        500: ['-0.45位置整平挖机压实', '500mm厚混凝土，从院子平面起步，不开挖', '筏板出墙5公分', '地板钢筋14@200双层双向'],
+        550: ['基础深度1.2m', '10公分垫层', '1500x1500x300柱墩，直径12@200，双向', '200x600高大梁，6根直径16', '柱从垫层生根', '包括开挖和回填']
+      },
+      main: {
+        600: ['包含墙体，24红砖、青砖砌筑', '门窗上口过梁', '包含内外墙粉刷', '构造柱三开间12个柱子以上，4根12', '门厅柱400-600mm，采用8根14，箍筋@100/200，C30', '梁筋16-25，圈梁240*240，4根12钢筋', '顶板厚度10-13公分，双层双向8@200', '混凝土C15垫层，C30梁板柱', '标准层高3.6+3.3+3'],
+        650: ['砖混配置基础上升级', '构造柱钢筋12换14', '前后窗上口通梁600高', '圈梁钢筋12换14', '砖混包角柱，砖砌包角', '现浇罗马柱造型/光板门厅柱', '现浇梁托（固定造型）', '砌筑沙子为河沙'],
+        700: ['墙：墙体厚度300（10公分保温板），8@300单排双向', '柱：12-16个柱，主筋直径12，箍筋6@100/200', '门厅柱500-600mm，8根14，箍筋8@100/200', '梁：跨度根据设计要求', '顶板：板厚100-130mm，双层双向8@200，C30', '外墙：保温10公分，与墙体一体浇筑', '标准层高3.6+3.3+3'],
+        800: ['墙：墙体厚度300，双层双向钢筋', '柱：主筋直径14', '梁：所有剪力墙上部增加2根12封口钢筋', '其他同全现浇单排配置']
+      }
+    };
+
+    // 三档方案配置
+    const planConfig = [
+      { name: '砖混低配', foundationName: '砖砌条基', foundationPrice: 300, main: 600, roof: 160, exteriorAvg: 269 },
+      { name: '全现浇中档', foundationName: '地下剪力墙条基', foundationPrice: 400, main: 700, roof: 160, exteriorAvg: 287 },
+      { name: '全现浇高档', foundationName: '地下剪力墙条基', foundationPrice: 400, main: 800, roof: 160, exteriorAvg: 287 }
+    ];
+
+    // 状态
+    let state = {
+      floorCount: 2,
+      width: 12,
+      depth: 10,
+      hallWidth: 4.8,
+      hallDepth: 2,
+      cornice: 0.5,
+      cultureStoneHeight: 0.6,
+      floor1Height: 3.6,
+      floor2Height: 3.3,
+      floor3Height: 0,
+      hasSlopeRoof: false,
+      terraceArea: 0,
+      balconyArea: 0,
+      selectedFoundation: 300,
+      selectedMain: 600,
+      selectedRoof: 130,
+      addons: { '散水台阶': false, '化粪池': false, '露台防水': false }
+    };
+
+    // DOM Elements
+    const $ = id => document.getElementById(id);
+
+    // 计算面积
+    function calculateAreas() {
+      const baseArea = state.width * state.depth + state.hallWidth * state.hallDepth;
+      const totalArea = baseArea * state.floorCount;
+      const perimeter = (state.width + state.depth) * 2;
+      const mainCornice = perimeter * state.cornice;
+      const hallCornice = state.hallWidth * state.cornice;
+      const corniceArea = mainCornice + hallCornice;
+      const totalHeight = state.floor1Height + state.floor2Height + state.floor3Height;
+      const cultureStoneArea = perimeter * state.cultureStoneHeight;
+
+      return {
+        baseArea,
+        totalArea,
+        corniceArea,
+        totalHeight,
+        cultureStoneArea,
+        perimeter,
+        roofArea: baseArea * 1.3,
+        stonePaintArea: totalArea * 1.5
+      };
+    }
+
+    // 更新面积显示
+    function updateAreaDisplay() {
+      const areas = calculateAreas();
+
+      // 阳台默认等于门厅面积
+	  if (state.balconyArea === 0) {
+	    state.balconyArea = state.hallWidth * state.hallDepth;
+	    $('balconyArea').value = state.balconyArea.toFixed(1);
+	  }
+	  $('baseArea').textContent = areas.baseArea.toFixed(1);
+      $('corniceArea').textContent = areas.corniceArea.toFixed(1);
+      $('totalArea').textContent = areas.totalArea.toFixed(1);
+      $('grandTotal').textContent = (areas.totalArea + areas.corniceArea).toFixed(1);
+      $('totalHeight').textContent = areas.totalHeight.toFixed(1);
+      $('hallArea').textContent = (state.hallWidth * state.hallDepth).toFixed(1);
+
+      const hallCorniceDisplay = (state.hallWidth * state.cornice).toFixed(1);
+      const formula = `((${state.width}+${state.depth})×2×${state.cornice}) + (${state.hallWidth}×${state.cornice}) = ${areas.perimeter}×${state.cornice} + ${hallCorniceDisplay} = ${areas.corniceArea.toFixed(1)}㎡`;
+      $('formulaText').textContent = formula;
+
+      // 更新防水标签显示
+      const waterproofLabel = $('waterproofLabel');
+      if (waterproofLabel) {
+        waterproofLabel.textContent = '防水(阳台' + state.balconyArea + '+露台' + state.terraceArea + ')'; 
+      }
+    }
+
+    // 计算毛坯造价
+    function calculateRoughCost(planIndex) {
+      const areas = calculateAreas();
+      const plan = planConfig[planIndex];
+
+      // Plan 0 (砖混低配) 使用用户选择的配置; Plan 1/2 使用各自固定配置
+      const foundationPrice = planIndex === 0 ? state.selectedFoundation : plan.foundationPrice;
+      const mainPrice = planIndex === 0 ? state.selectedMain : plan.main;
+      const waterElecPrice = planIndex === 0 ? 20 : 70;
+
+      const foundationCost = areas.baseArea * foundationPrice;
+      const mainCost = areas.totalArea * mainPrice;
+      const corniceCost = areas.corniceArea * 800;
+      const floorSlabCost = areas.baseArea * 40;
+      const waterElecCost = areas.totalArea * waterElecPrice;
+      const slopeRoofCost = state.hasSlopeRoof ? areas.baseArea * 600 : 0;
+
+      return {
+        foundation: foundationCost,
+        main: mainCost,
+        cornice: corniceCost,
+        floorSlab: floorSlabCost,
+        waterElec: waterElecCost,
+        slopeRoof: slopeRoofCost,
+        subtotal: foundationCost + mainCost + corniceCost + floorSlabCost + waterElecCost + slopeRoofCost
+      };
+    }
+
+    // 计算外装造价
+    function calculateExteriorCost(planIndex) {
+      const areas = calculateAreas();
+      const plan = planConfig[planIndex];
+
+      const roofCost = areas.roofArea * plan.roof;
+      const stonePaintCost = areas.stonePaintArea * 50;
+      const cultureStoneCost = areas.cultureStoneArea * 100;
+      const epsCost = areas.totalArea * 55;
+      const waterElecBot = areas.totalArea * (planIndex === 0 ? 50 : 70);
+
+      return {
+        roof: roofCost,
+        stonePaint: stonePaintCost,
+        cultureStone: cultureStoneCost,
+        eps: epsCost,
+        waterElecBot: waterElecBot,
+        subtotal: roofCost + stonePaintCost + cultureStoneCost + epsCost + waterElecBot
+      };
+    }
+
+    // 计算附加工程
+    function calculateAddonCost() {
+      let cost = 0;
+      if (state.addons['散水台阶']) cost += 4000;
+      if (state.addons['化粪池']) cost += 5000;
+      if (state.addons['露台防水']) cost += ((state.terraceArea * 1.5 + state.balconyArea * 1.5) * 70);
+      return cost;
+    }
+
+    // 更新方案卡片
+    function updatePlanCards() {
+      for (let i = 0; i < 3; i++) {
+        const rough = calculateRoughCost(i);
+        const exterior = calculateExteriorCost(i);
+        const addon = calculateAddonCost();
+        const total = rough.subtotal + exterior.subtotal + addon;
+        const avg = total / (calculateAreas().totalArea);
+
+        $(`plan${i}Price`).textContent = total.toLocaleString();
+        $(`plan${i}Avg`).textContent = Math.round(avg).toLocaleString();
+        $(`plan${i}Rough`).textContent = rough.subtotal.toLocaleString();
+        $(`plan${i}Exterior`).textContent = exterior.subtotal.toLocaleString();
+
+        // 更新汇总卡片
+        $(`sum${i}Price`).textContent = total.toLocaleString();
+        $(`sum${i}Avg`).textContent = Math.round(avg).toLocaleString();
+      }
+    }
+
+    // 更新毛坯明细表
+    function updateRoughTable() {
+      const areas = calculateAreas();
+      const tbody = $('rough-table').querySelector('tbody');
+      let html = '';
+
+      const roughData = [
+        { name: '基础', area: areas.baseArea, price: state.selectedFoundation },
+        { name: '主体', area: areas.totalArea, price: state.selectedMain },
+        { name: '檐口', area: areas.corniceArea, price: 800 },
+        { name: '一层地坪', area: areas.baseArea, price: 40 },
+        { name: '水电（顶排）', area: areas.totalArea, price: 20 },
+        { name: '水电（地排+墙排）', area: areas.totalArea, price: 50 }
+      ];
+
+      let subtotal = 0;
+      roughData.forEach(item => {
+        const amount = item.area * item.price;
+        subtotal += amount;
+        html += `<tr><td>${item.name}</td><td>${item.area.toFixed(1)}㎡</td><td>${item.price}元/㎡</td><td>${amount.toLocaleString()}</td></tr>`;
+      });
+
+      if (state.hasSlopeRoof) {
+        const amount = areas.baseArea * 600;
+        subtotal += amount;
+        html += `<tr><td>全现浇斜顶</td><td>${areas.baseArea.toFixed(1)}㎡</td><td>600元/㎡</td><td>${amount.toLocaleString()}</td></tr>`;
+      }
+
+      html += `<tr class="subtotal"><td>小计</td><td></td><td></td><td>${subtotal.toLocaleString()}</td></tr>`;
+      tbody.innerHTML = html;
+    }
+
+    // 更新外装明细表
+    function updateExteriorTable() {
+      const areas = calculateAreas();
+      const tbody = $('exterior-table').querySelector('tbody');
+      let html = '';
+
+      const exteriorData = [
+        { name: '钢屋架琉璃瓦', area: areas.roofArea, price: state.selectedRoof },
+        { name: '真石漆', area: areas.stonePaintArea, price: 50 },
+        { name: '文化石', area: areas.cultureStoneArea, price: 100 },
+        { name: 'eps造型', area: areas.totalArea, price: 55 }
+      ];
+
+      let subtotal = 0;
+      exteriorData.forEach(item => {
+        const amount = item.area * item.price;
+        subtotal += amount;
+        html += `<tr><td>${item.name}</td><td>${item.area.toFixed(1)}㎡</td><td>${item.price}元/㎡</td><td>${amount.toLocaleString()}</td></tr>`;
+      });
+
+      html += `<tr class="subtotal"><td>小计</td><td></td><td></td><td>${subtotal.toLocaleString()}</td></tr>`;
+      tbody.innerHTML = html;
+    }
+
+    // 更新附加工程表
+    function updateAddonTable() {
+      const tbody = $('addon-table').querySelector('tbody');
+      let html = '';
+      let subtotal = 0;
+
+      if (state.addons['散水台阶']) {
+        subtotal += 4000;
+        html += `<tr><td>散水台阶</td><td>1</td><td>4000元</td><td>4,000</td></tr>`;
+      }
+      if (state.addons['化粪池']) {
+        subtotal += 5000;
+        html += `<tr><td>化粪池</td><td>1</td><td>5000元</td><td>5,000</td></tr>`;
+      }
+      if (state.addons['露台防水']) {
+        const amount = ((state.terraceArea * 1.5 + state.balconyArea * 1.5) * 70);
+        subtotal += amount;
+        html += `<tr><td>露台防水</td><td>露台${state.terraceArea}+阳台${state.balconyArea}=${state.terraceArea * 1.5 + state.balconyArea * 1.5}㎡</td><td>70元/㎡</td><td>${amount.toLocaleString()}</td></tr>`;
+      }
+
+      if (subtotal === 0) {
+        html = `<tr><td colspan="4" style="text-align:center;color:#888;">未选择附加工程</td></tr>`;
+      } else {
+        html += `<tr class="subtotal"><td>小计</td><td></td><td></td><td>${subtotal.toLocaleString()}</td></tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    // 更新对比表
+    function updateCompareTable() {
+      const tbody = $('compare-table').querySelector('tbody');
+      let html = '';
+
+      const items = ['基础', '主体', '檐口', '小计', '地坪+水电', '毛坯造价', '外装+屋面', '附加工程', '总造价'];
+
+      items.forEach(item => {
+        html += `<tr><td>${item}</td>`;
+        for (let i = 0; i < 3; i++) {
+          const rough = calculateRoughCost(i);
+          const exterior = calculateExteriorCost(i);
+          const addon = calculateAddonCost();
+          const total = rough.subtotal + exterior.subtotal + addon;
+
+          let value = '';
+          switch(item) {
+            case '基础': value = (calculateAreas().baseArea * planConfig[i].foundationPrice).toLocaleString(); break;
+            case '主体': value = (calculateAreas().totalArea * planConfig[i].main).toLocaleString(); break;
+            case '檐口': value = (calculateAreas().corniceArea * 800).toLocaleString(); break;
+            case '小计': value = (rough.foundation + rough.main + rough.cornice).toLocaleString(); break;
+            case '地坪+水电': value = (rough.floorSlab + rough.waterElec).toLocaleString(); break;
+            case '毛坯造价': value = rough.subtotal.toLocaleString(); break;
+            case '外装+屋面': value = exterior.subtotal.toLocaleString(); break;
+            case '附加工程': value = addon > 0 ? addon.toLocaleString() : '-'; break;
+            case '总造价': value = total.toLocaleString(); break;
+          }
+          html += `<td>${value}</td>`;
+        }
+        html += `</tr>`;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // 更新配置详情
+    function updateConfigDetail() {
+      const foundationDetail = $('foundation-detail');
+      const mainDetail = $('main-detail');
+
+      const fDetails = configData.foundation[state.selectedFoundation] || [];
+      if (fDetails.length > 0) {
+        const name = document.querySelector(`.config-btn[data-type="foundation"][data-price="${state.selectedFoundation}"] .name`)?.textContent || '砖砌条基';
+        foundationDetail.innerHTML = `<div class="config-detail-title">📋 ${name} - 施工工艺：</div><ul>${fDetails.map(d => `<li>• ${d}</li>`).join('')}</ul>`;
+        foundationDetail.classList.add('show');
+      }
+
+      const mDetails = configData.main[state.selectedMain] || [];
+      if (mDetails.length > 0) {
+        const name = document.querySelector(`.config-btn[data-type="main"][data-price="${state.selectedMain}"] .name`)?.textContent || '砖混';
+        mainDetail.innerHTML = `<div class="config-detail-title">📋 ${name} - 施工工艺：</div><ul>${mDetails.map(d => `<li>• ${d}</li>`).join('')}</ul>`;
+        mainDetail.classList.add('show');
+      }
+    }
+
+    // 全量更新
+    function updateAll() {
+      updateAreaDisplay();
+      updatePlanCards();
+      updateRoughTable();
+      updateExteriorTable();
+      updateAddonTable();
+      updateCompareTable();
+      updateConfigDetail();
+    }
+
+    // 事件绑定
+    function bindEvents() {
+      // 楼层按钮
+      document.querySelectorAll('.floor-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.floorCount = parseInt(btn.dataset.floor);
+          updateAll();
+        });
+      });
+
+      // 输入框变化
+      ['width', 'depth', 'hallWidth', 'hallDepth', 'cornice', 'cultureStoneHeight', 'floor1Height', 'floor2Height', 'floor3Height', 'terraceArea', 'balconyArea'].forEach(id => {
+        $(id).addEventListener('input', () => {
+          state[id] = parseFloat($(id).value) || 0;
+          updateAll();
+        });
+      });
+
+      // 斜顶开关
+      $('toggleSlopeRoof').addEventListener('click', () => {
+        state.hasSlopeRoof = !state.hasSlopeRoof;
+        $('toggleSlopeRoof').classList.toggle('active', state.hasSlopeRoof);
+        updateAll();
+      });
+
+      // 附加工程
+      document.querySelectorAll('.addon-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const addon = item.dataset.addon;
+          state.addons[addon] = !state.addons[addon];
+          item.classList.toggle('active', state.addons[addon]);
+          updateAll();
+        });
+      });
+
+      // 配置按钮
+      document.querySelectorAll('.config-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.type;
+          const price = parseInt(btn.dataset.price);
+
+          // 同一类型的按钮取消选中其他
+          document.querySelectorAll(`.config-btn[data-type="${type}"]`).forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (type === 'foundation') state.selectedFoundation = price;
+          if (type === 'main') state.selectedMain = price;
+          if (type === 'roof') state.selectedRoof = price;
+
+          updateAll();
+        });
+      });
+
+      // 标签切换
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          $(`tab-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // 方案卡片点击
+      document.querySelectorAll('.plan-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          const planIndex = parseInt(card.dataset.plan);
+
+          // 更新配置选择
+          const plan = planConfig[planIndex];
+          document.querySelectorAll('.config-btn[data-type="foundation"]').forEach(b => {
+            b.classList.toggle('active', b.dataset.name === plan.foundationName);
+          });
+          document.querySelectorAll('.config-btn[data-type="main"]').forEach(b => {
+            b.classList.toggle('active', parseInt(b.dataset.price) === plan.main);
+          });
+          state.selectedFoundation = plan.foundationPrice;
+		  state.selectedFoundationName = plan.foundationName;
+          state.selectedMain = plan.main;
+          updateAll();
+        });
+      });
+    }
+
+    // 初始化
+    bindEvents();
+    updateAll();
+  </script>
+</body>
+</html>
